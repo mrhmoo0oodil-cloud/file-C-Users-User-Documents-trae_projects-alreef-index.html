@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الريف المحاسبي</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SheetJS (XLSX) -->
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#10b981',
+                        secondary: '#3b82f6',
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'Tahoma', 'Geneva', 'Verdana', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .hide { display: none !important; }
+        .dir-ltr { direction: ltr; display: inline-block; }
+        @media print {
+            .no-print { display: none !important; }
+            #sidebar, #header { display: none !important; }
+            main { margin: 0 !important; padding: 0 !important; }
+            .print-area { box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="hidden w-64 bg-white border-l border-gray-200 flex-col h-full shadow-lg transition-all z-20">
+        <div class="p-6 border-b border-gray-100 flex items-center justify-center">
+            <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-xl ml-3">
+                R
+            </div>
+            <h1 class="text-xl font-bold text-gray-800">نظام الريف</h1>
+        </div>
+        
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+            <button onclick="navigate('dashboard')" class="w-full flex items-center px-3 py-2 text-gray-600 rounded-lg hover:bg-gray-50 hover:text-primary transition-colors">
+                <i data-lucide="layout-dashboard" class="w-5 h-5 ml-3"></i>
+                <span>لوحة التحكم</span>
+            </button>
+            <button onclick="navigate('journal')" class="w-full flex items-center px-3 py-2 text-gray-600 rounded-lg hover:bg-gray-50 hover:text-primary transition-colors">
+                <i data-lucide="book-open" class="w-5 h-5 ml-3"></i>
+                <span>دفتر اليومية</span>
+            </button>
+            <button onclick="navigate('ledger')" class="w-full flex items-center px-3 py-2 text-gray-600 rounded-lg hover:bg-gray-50 hover:text-primary transition-colors">
+                <i data-lucide="calculator" class="w-5 h-5 ml-3"></i>
+                <span>دفتر الأستاذ</span>
+            </button>
+            <button onclick="navigate('vouchers')" class="w-full flex items-center px-3 py-2 text-gray-600 rounded-lg hover:bg-gray-50 hover:text-primary transition-colors">
+                <i data-lucide="banknote" class="w-5 h-5 ml-3"></i>
+                <span>سندات القبض/الصرف</span>
+            </button>
+             <button onclick="navigate('sales')" class="w-full flex items-center px-3 py-2 text-gray-600 rounded-lg hover:bg-gray-50 hover:text-primary transition-colors">
+                <i data-lucide="shopping-cart" class="w-5 h-5 ml-3"></i>
+                <span>المبيعات والعملاء</span>
+            </button>
+             <button onclick="navigate('purchases')" class="w-full flex items-center px-3 py-2 text-gray-600 rounded-lg hover:bg-gray-50 hover:text-primary transition-colors">
+                <i data-lucide="shopping-bag" class="w-5 h-5 ml-3"></i>
+                <span>المشتريات والموردين</span>
+            </button>
+            <button onclick="navigate('inventory')" class="w-full flex items-center px-3 py-2 text-gray-600 rounded-lg hover:bg-gray-50 hover:text-primary transition-colors">
+                <i data-lucide="package" class="w-5 h-5 ml-3"></i>
+                <span>المخزون</span>
+            </button>
+             <button onclick="navigate('accounts')" class="w-full flex items-center px-3 py-2 text-gray-600 rounded-lg hover:bg-gray-50 hover:text-primary transition-colors">
+                <i data-lucide="list-tree" class="w-5 h-5 ml-3"></i>
+                <span>دليل الحسابات</span>
+            </button>
+             <button onclick="navigate('reports')" class="w-full flex items-center px-3 py-2 text-gray-600 rounded-lg hover:bg-gray-50 hover:text-primary transition-colors">
+                <i data-lucide="bar-chart-3" class="w-5 h-5 ml-3"></i>
+                <span>التقارير المالية</span>
+            </button>
+             <button onclick="navigate('customers')" class="w-full flex items-center px-3 py-2 text-gray-600 rounded-lg hover:bg-gray-50 hover:text-primary transition-colors">
+                <i data-lucide="users" class="w-5 h-5 ml-3"></i>
+                <span>العملاء</span>
+            </button>
+             <button onclick="navigate('settings')" class="w-full flex items-center px-3 py-2 text-gray-600 rounded-lg hover:bg-gray-50 hover:text-primary transition-colors">
+                <i data-lucide="settings" class="w-5 h-5 ml-3"></i>
+                <span>الإعدادات</span>
+            </button>
+        </nav>
+        
+        <div class="p-4 border-t border-gray-200">
+            <button onclick="logout()" class="w-full flex items-center px-3 py-2 text-red-600 rounded-lg hover:bg-red-50 transition-colors">
+                <i data-lucide="log-out" class="w-5 h-5 ml-3"></i>
+                <span>تسجيل الخروج</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+        <!-- Header -->
+        <header id="header" class="hidden bg-white border-b border-gray-200 h-16 items-center justify-between px-6 shadow-sm z-10">
+            <h2 id="page-title" class="text-lg font-bold text-gray-800">الرئيسية</h2>
+            <div class="flex items-center space-x-4 space-x-reverse">
+                <div class="flex items-center text-sm text-gray-600">
+                    <i data-lucide="user" class="w-4 h-4 ml-2"></i>
+                    <span id="user-email">user@example.com</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Scrollable Area -->
+        <main class="flex-1 overflow-auto p-6 relative">
+            
+            <!-- Login Page -->
+            <div id="page-login" class="page-section fixed inset-0 bg-gray-50 z-50 flex items-center justify-center">
+                <div class="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md">
+                    <div class="text-center mb-8">
+                        <div class="w-16 h-16 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-3xl mx-auto mb-4">R</div>
+                        <h1 class="text-2xl font-bold text-gray-800">نظام الريف المحاسبي</h1>
+                        <p class="text-gray-500">سجل الدخول للمتابعة</p>
+                    </div>
+                    <form onsubmit="handleLogin(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">البريد الإلكتروني</label>
+                            <input type="email" id="email" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary focus:border-transparent outline-none" placeholder="name@company.com" required>
+                        </div>
+                         <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">كلمة المرور</label>
+                            <input type="password" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary focus:border-transparent outline-none" placeholder="******" required>
+                        </div>
+                        <button type="submit" class="w-full bg-primary text-white py-2 rounded-lg font-bold hover:bg-green-600 transition-colors">
+                            دخول
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Dashboard -->
+            <div id="page-dashboard" class="page-section hide space-y-6"></div>
+
+            <!-- Journal -->
+            <div id="page-journal" class="page-section hide space-y-6"></div>
+
+            <!-- Ledger -->
+            <div id="page-ledger" class="page-section hide space-y-6"></div>
+            
+             <!-- Vouchers -->
+            <div id="page-vouchers" class="page-section hide space-y-6"></div>
+
+            <!-- Sales -->
+            <div id="page-sales" class="page-section hide space-y-6"></div>
+            
+            <!-- Purchases -->
+            <div id="page-purchases" class="page-section hide space-y-6"></div>
+
+            <!-- Inventory -->
+            <div id="page-inventory" class="page-section hide space-y-6"></div>
+
+            <!-- Accounts -->
+            <div id="page-accounts" class="page-section hide space-y-6"></div>
+            
+             <!-- Customers -->
+            <div id="page-customers" class="page-section hide space-y-6"></div>
+
+            <!-- Reports -->
+            <div id="page-reports" class="page-section hide space-y-6"></div>
+
+            <!-- Settings -->
+            <div id="page-settings" class="page-section hide space-y-6"></div>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
